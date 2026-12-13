@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#244b3a">
+<title>Türkisch-Trainer</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f3f5f2;color:#17231f;font-family:Arial,Helvetica,sans-serif}
+body{padding:14px;padding-bottom:40px}
+.wrap{max-width:620px;margin:0 auto}
+h1{font-size:22px;color:#244b3a;margin:4px 0 12px}
+.box{background:#fff;border:1px solid #dce3de;border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;color:#244b3a;margin:10px 0 4px}
+select,input[type=number],input[type=text]{width:100%;font-size:17px;padding:10px;border:1px solid #cbd6cf;border-radius:8px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+button{font-size:17px;padding:12px 14px;border:0;border-radius:10px;background:#527d69;color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:#e6ece8;color:#244b3a}
+button.bad{background:#b5543f}
+button.good{background:#2f8a57}
+button:disabled{opacity:.5}
+.big{width:100%;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats div{background:#f3f5f2;border-radius:8px;padding:8px 2px}
+.stats b{display:block;font-size:20px;color:#244b3a}
+.stats span{font-size:11px}
+.small{font-size:13px;color:#4b5d55}
+.news{background:#fff7d6;border:1px solid #ecd98a;border-radius:10px;padding:10px;font-size:14px;margin-bottom:12px}
+/* Karte */
+.flip{perspective:1200px;cursor:pointer;margin:6px 0 12px}
+.inner{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.flip.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:2px solid #cbd6cf;border-radius:16px;min-height:210px;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.back{transform:rotateY(180deg);border-color:#527d69;background:#f7fbf8}
+.cat{font-size:12px;color:#397158;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.word{font-size:26px;font-weight:700;color:#183d2d;line-height:1.25}
+.sound{font-size:15px;color:#397158;margin-top:8px}
+.meaning{font-size:21px;font-weight:600;line-height:1.3}
+.hint{font-size:12px;color:#8a9a92;margin-top:14px}
+.speak{background:#e6ece8;color:#244b3a;padding:6px 12px;font-size:15px;margin-top:10px}
+.result{font-weight:700;font-size:17px;margin:8px 0;text-align:center}
+.ok{color:#2f8a57}.no{color:#b5543f}
+.bar{height:8px;background:#e6ece8;border-radius:5px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:#527d69;width:0}
+.hidden{display:none!important}
+#lock{position:fixed;inset:0;background:#244b3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;padding:20px;text-align:center}
+#lock button{background:#fff;color:#244b3a}
+</style>
+</head>
+<body>
+<div id="lock" class="hidden">
+  <div style="font-size:46px">🔒</div>
+  <div style="font-size:20px;font-weight:700">Türkisch-Trainer</div>
+  <button id="unlockBtn">Entsperren (Face-ID / Fingerabdruck)</button>
+  <div id="lockMsg" class="small" style="color:#d9e6df"></div>
+</div>
+
+<div class="wrap">
+  <!-- STARTSEITE -->
+  <div id="home">
+    <h1>🇹🇷 Türkisch-Trainer</h1>
+    <div id="news" class="news hidden"></div>
+    <div class="box">
+      <div class="stats">
+        <div><b id="sTotal">0</b><span>Karten</span></div>
+        <div><b id="sDue">0</b><span>heute fällig</span></div>
+        <div><b id="sNew">0</b><span>noch neu</span></div>
+        <div><b id="sSafe">0</b><span>sitzen gut</span></div>
+      </div>
+      <div id="source" class="small" style="margin-top:8px"></div>
+    </div>
+    <div class="box">
+      <label>Richtung</label>
+      <select id="dir">
+        <option value="td">Türkisch → Deutsch</option>
+        <option value="dt">Deutsch → Türkisch</option>
+        <option value="mix">Gemischt</option>
+      </select>
+      <label>Wie willst du antworten?</label>
+      <select id="mode">
+        <option value="flip">Karte umdrehen und selbst bewerten</option>
+        <option value="write">Antwort eintippen (Tippfehler erlaubt)</option>
+      </select>
+      <label>Was üben?</label>
+      <select id="scope">
+        <option value="due">Fällige Wiederholungen + neue Karten</option>
+        <option value="all">Alle Karten (freies Üben)</option>
+      </select>
+      <label>Kategorie</label>
+      <select id="cat"><option value="">Alle Kategorien</option></select>
+      <label>Neue Karten pro Runde</label>
+      <input type="number" id="newCount" min="0" max="50" value="5">
+      <button class="big" id="startBtn">▶ Los geht's</button>
+    </div>
+    <div class="box">
+      <div class="row">
+        <button class="sec" id="reloadBtn">↻ Karten neu laden</button>
+        <button class="sec" id="fileBtn">📂 Datei öffnen</button>
+      </div>
+      <input type="file" id="fileInput" accept=".html,.htm" class="hidden">
+      <div id="lockSetup" style="margin-top:8px"></div>
+      <button class="sec big" id="resetBtn" style="font-size:14px">Lernstand auf diesem Gerät zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- ÜBEN -->
+  <div id="practice" class="hidden">
+    <div class="row" style="align-items:center;margin-bottom:8px">
+      <button class="sec" id="quitBtn" style="flex:0 0 auto">✕ Beenden</button>
+      <div id="counter" class="small" style="text-align:right"></div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="flip" id="card">
+      <div class="inner">
+        <div class="face front" id="front"></div>
+        <div class="face back" id="back"></div>
+      </div>
+    </div>
+    <div id="writeArea" class="hidden">
+      <input type="text" id="answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Deine Antwort …">
+      <button class="big" id="checkBtn">Prüfen</button>
+    </div>
+    <div id="result" class="result"></div>
+    <div id="rateArea" class="row hidden">
+      <button class="bad" id="wrongBtn">✗ Nicht gewusst</button>
+      <button class="good" id="rightBtn">✓ Gewusst</button>
+    </div>
+    <div id="nextArea" class="hidden">
+      <button class="big" id="nextBtn">Weiter →</button>
+      <button class="sec big hidden" id="overrideBtn" style="font-size:14px">War doch richtig</button>
+    </div>
+  </div>
+
+  <!-- ENDE -->
+  <div id="done" class="hidden">
+    <h1>Geschafft! 🎉</h1>
+    <div class="box" id="doneText"></div>
+    <button class="big" id="homeBtn">Zur Startseite</button>
+  </div>
+</div>
+
+<!-- Eingebaute Kopie der Wortkarten (nur Notlösung, falls die Datei nicht geladen werden kann) -->
+<script id="snapshot" type="text/plain"><!DOCTYPE html>
+<!--
+PROJEKTNOTIZEN – Türkischer Sprachbegleiter
+Ziel: Schrittweiser Aufbau eines alltagstauglichen türkischen Grundwortschatzes, insbesondere für kurze Gespräche mit türkischsprachigen Patientinnen und Patienten im Pflegealltag.
+Lernmethode: kurze Einheiten, Frage-Antwort-Dialoge und Rollenspiele; neue Sätze in sinnvolle Silben zerlegen. Lernrhythmus: ca. 60 % aktive Wiederholung, 30 % neues Material, 10 % Anwendung. Vokabeln aktiv abrufen und zeitversetzt wiederholen (am Folgetag, nach 3 Tagen, nach 1 Woche und später). Lieber wenige Wörter sicher behalten als viele nur einmal lesen. Die Lautschrift ist eine deutsche Annäherung und ersetzt nicht die türkische Aussprache.
+Gestaltung: Wortkarten nach Situationen sortiert; jede Kategorie beginnt auf einer eigenen DIN-A4-Seite. Pro Karte stehen Türkisch, Aussprachehilfe und deutsche Bedeutung. Beim Drucken werden Bildschirmhinweise ausgeblendet.
+Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärung, Einwilligung, Diagnosen, Medikamente und andere klinisch relevante Inhalte ist qualifizierte Sprachmittlung erforderlich.
+ÄNDERUNGSPROTOKOLL
+2026-12-10: Kategorie „Befinden und Schmerzen“ sowie „Körper und Beschwerden“ ergänzt. Neue Wörter und Frage-/Antwortmuster aus den Übungseinheiten aufgenommen.
+2026-12-12: Lernrhythmus 60/30/10 und zeitversetzte aktive Wiederholung dokumentiert. Neue Kategorien „Fieber und Frieren“ sowie „Angebote und Versorgung“ mit alltagsnahen Pflegeformulierungen ergänzt.
+2026-12-13: Kategorie „Schmerz lokalisieren“ ergänzt: „Yeri gösterin“, „Lütfen yeri gösterin“ und „Lütfen ağrının olduğu yeri gösterin“. „Anlamıyorum“ wurde bereits zuvor aufgenommen. Nächster geplanter Lernschritt: „Ich hole ein Schmerzmedikament“; noch nicht als Karte aufgenommen, da noch nicht gemeinsam erarbeitet.
+-->
+
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Türkische Wortkarten</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f5f2;color:#17231f;font-family:Arial,Helvetica,sans-serif}.screen-note{max-width:900px;margin:0 auto 18px;padding:12px 16px;border:1px solid #d5ded8;border-radius:8px;background:#fff;font-size:14px}.print-page{max-width:900px;margin:0 auto 22px;padding:22px;background:#fff;border:1px solid #dce3de;border-radius:8px}h2{margin:0 0 14px;padding:0 0 7px;border-bottom:2px solid #527d69;color:#244b3a;font-size:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-height:82px;padding:10px 12px;border:1px solid #cbd6cf;border-radius:7px;break-inside:avoid;page-break-inside:avoid}.word{margin-bottom:4px;font-size:18px;line-height:1.2;font-weight:700;color:#183d2d}.sound{margin-bottom:4px;font-size:12px;line-height:1.35;color:#397158;letter-spacing:.15px}.meaning{font-size:14px;line-height:1.3;font-weight:600}@media(max-width:600px){body{padding:10px}.print-page{padding:14px}.grid{grid-template-columns:1fr}}@page{size:A4 portrait;margin:12mm}@media print{html,body{width:100%;margin:0!important;padding:0!important;background:#fff!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.screen-note{display:none!important}.print-page{width:186mm;max-width:none;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;break-after:page;page-break-after:always}.print-page:last-child{break-after:auto;page-break-after:auto}h2{margin:0 0 7mm;padding-bottom:2mm;font-size:14pt;break-after:avoid;page-break-after:avoid}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm}.card{min-height:25mm;padding:3mm 3.5mm;border:.3mm solid #aebbb2;border-radius:1.5mm}.word{font-size:14pt;margin-bottom:1.2mm}.sound{font-size:9.5pt;margin-bottom:1mm}.meaning{font-size:10.5pt}}
+</style>
+</head>
+<body>
+<div class="screen-note">Türkische Wortkarten · Zum Drucken einfach <strong>Strg + P</strong> drücken. Jede Kategorie wird auf einer eigenen DIN-A4-Seite ausgegeben.</div>
+<section class="print-page"><h2>Begrüßen</h2><div class="grid">
+<article class="card"><div class="word">Merhaba</div><div class="sound">mer · ha · ba</div><div class="meaning">Hallo</div></article>
+<article class="card"><div class="word">Günaydın</div><div class="sound">gü · nai · dın</div><div class="meaning">Guten Morgen</div></article>
+<article class="card"><div class="word">İyi akşamlar</div><div class="sound">i · yi · ak · şam · lar</div><div class="meaning">Guten Abend</div></article>
+</div></section>
+<section class="print-page"><h2>Höflichkeit</h2><div class="grid">
+<article class="card"><div class="word">Teşekkürler</div><div class="sound">te · şek · kür · ler</div><div class="meaning">Danke</div></article>
+<article class="card"><div class="word">Lütfen</div><div class="sound">lüt · fen</div><div class="meaning">Bitte</div></article>
+<article class="card"><div class="word">Memnun oldum.</div><div class="sound">mem · nun · ol · dum</div><div class="meaning">Freut mich. / Schön, dich kennenzulernen.</div></article>
+<article class="card"><div class="word">Ben de memnun oldum.</div><div class="sound">ben · de · mem · nun · ol · dum</div><div class="meaning">Mich auch! / Ich freue mich auch.</div></article>
+</div></section>
+<section class="print-page"><h2>Antworten</h2><div class="grid">
+<article class="card"><div class="word">Evet</div><div class="sound">e · vet</div><div class="meaning">Ja</div></article>
+<article class="card"><div class="word">Hayır</div><div class="sound">ha · yır</div><div class="meaning">Nein</div></article>
+<article class="card"><div class="word">Tamam</div><div class="sound">ta · mam</div><div class="meaning">Okay / In Ordnung</div></article>
+</div></section>
+<section class="print-page"><h2>Kurzes Gespräch</h2><div class="grid">
+<article class="card"><div class="word">Nasılsın?</div><div class="sound">na · sıl · sın</div><div class="meaning">Wie geht es dir?</div></article>
+<article class="card"><div class="word">İyiyim</div><div class="sound">i · yi · yim</div><div class="meaning">Mir geht es gut.</div></article>
+<article class="card"><div class="word">Sen nasılsın?</div><div class="sound">sen · na · sıl · sın</div><div class="meaning">Und dir? / Wie geht es dir?</div></article>
+<article class="card"><div class="word">Çok güzel</div><div class="sound">çok · gü · zel</div><div class="meaning">Sehr schön.</div></article>
+</div></section>
+<section class="print-page"><h2>Sich vorstellen und kennenlernen</h2><div class="grid">
+<article class="card"><div class="word">Benim adım Paul.</div><div class="sound">be · nim · a · dım</div><div class="meaning">Mein Name ist Paul.</div></article>
+<article class="card"><div class="word">Senin adın ne?</div><div class="sound">se · nin · a · dın · ne</div><div class="meaning">Wie heißt du?</div></article>
+<article class="card"><div class="word">Nerelisin?</div><div class="sound">ne · re · li · sin</div><div class="meaning">Woher kommst du?</div></article>
+<article class="card"><div class="word">Almanya'danım.</div><div class="sound">al · man · ya · da · nım</div><div class="meaning">Ich komme aus Deutschland.</div></article>
+</div></section>
+<section class="print-page"><h2>Türkisch sprechen und verstehen</h2><div class="grid">
+<article class="card"><div class="word">Türkçe konuşuyor musun?</div><div class="sound">türk · tsche · ko · nu · şu · yor · mu · sun</div><div class="meaning">Sprichst du Türkisch?</div></article>
+<article class="card"><div class="word">Biraz konuşuyorum.</div><div class="sound">bi · raz · ko · nu · şu · yo · rum</div><div class="meaning">Ich spreche ein bisschen.</div></article>
+<article class="card"><div class="word">Konuşuyorum.</div><div class="sound">ko · nu · şu · yo · rum</div><div class="meaning">Ich spreche.</div></article>
+<article class="card"><div class="word">Konuşuyor musun?</div><div class="sound">ko · nu · şu · yor · mu · sun</div><div class="meaning">Sprichst du?</div></article>
+<article class="card"><div class="word">Anlamıyorum.</div><div class="sound">an · la · mı · yo · rum</div><div class="meaning">Ich verstehe nicht.</div></article>
+<article class="card"><div class="word">Yavaş konuşur musun?</div><div class="sound">ya · vaş · ko · nu · şur · mu · sun</div><div class="meaning">Kannst du langsam sprechen?</div></article>
+</div></section>
+
+<section class="print-page"><h2>Befinden und Schmerzen</h2><div class="grid">
+<article class="card"><div class="word">İyi misiniz?</div><div class="sound">i · yi · mi · si · niz</div><div class="meaning">Geht es Ihnen gut? / Sind Sie wohlauf?</div></article>
+<article class="card"><div class="word">İyiyim, teşekkürler.</div><div class="sound">i · yi · yim · te · şek · kür · ler</div><div class="meaning">Mir geht es gut, danke.</div></article>
+<article class="card"><div class="word">Ağrınız var mı?</div><div class="sound">aa · rı · nız · var · mı</div><div class="meaning">Haben Sie Schmerzen?</div></article>
+<article class="card"><div class="word">Ağrım var.</div><div class="sound">aa · rım · var</div><div class="meaning">Ich habe Schmerzen.</div></article>
+<article class="card"><div class="word">Ağrım yok.</div><div class="sound">aa · rım · yok</div><div class="meaning">Ich habe keine Schmerzen.</div></article>
+<article class="card"><div class="word">Nerede ağrınız var?</div><div class="sound">ne · re · de · aa · rı · nız · var</div><div class="meaning">Wo haben Sie Schmerzen?</div></article>
+</div></section>
+<section class="print-page"><h2>Körper und Beschwerden</h2><div class="grid">
+<article class="card"><div class="word">Baş</div><div class="sound">basch</div><div class="meaning">Kopf</div></article>
+<article class="card"><div class="word">Başım ağrıyor.</div><div class="sound">ba · şım · aa · rı · yor</div><div class="meaning">Mein Kopf tut weh. / Ich habe Kopfschmerzen.</div></article>
+<article class="card"><div class="word">Başınız ağrıyor mu?</div><div class="sound">ba · şı · nız · aa · rı · yor · mu</div><div class="meaning">Tut Ihr Kopf weh? / Haben Sie Kopfschmerzen?</div></article>
+<article class="card"><div class="word">Başım ağrımıyor.</div><div class="sound">ba · şım · aa · rı · mı · yor</div><div class="meaning">Mein Kopf tut nicht weh.</div></article>
+<article class="card"><div class="word">Karın</div><div class="sound">ka · rın</div><div class="meaning">Bauch</div></article>
+<article class="card"><div class="word">Karnım ağrıyor.</div><div class="sound">kar · nım · aa · rı · yor</div><div class="meaning">Mein Bauch tut weh.</div></article>
+<article class="card"><div class="word">Karnınız ağrıyor mu?</div><div class="sound">kar · nı · nız · aa · rı · yor · mu</div><div class="meaning">Tut Ihnen der Bauch weh?</div></article>
+<article class="card"><div class="word">Karın ağrınız var mı?</div><div class="sound">ka · rın · aa · rı · nız · var · mı</div><div class="meaning">Haben Sie Bauchschmerzen?</div></article>
+<article class="card"><div class="word">Karnım ağrımıyor.</div><div class="sound">kar · nım · aa · rı · mı · yor</div><div class="meaning">Mein Bauch tut nicht weh.</div></article>
+<article class="card"><div class="word">Mide</div><div class="sound">mi · de</div><div class="meaning">Magen</div></article>
+<article class="card"><div class="word">Midem ağrıyor.</div><div class="sound">mi · dem · aa · rı · yor</div><div class="meaning">Mein Magen tut weh.</div></article>
+<article class="card"><div class="word">Mideniz ağrıyor mu?</div><div class="sound">mi · de · niz · aa · rı · yor · mu</div><div class="meaning">Tut Ihnen der Magen weh?</div></article>
+<article class="card"><div class="word">Midem bulanıyor.</div><div class="sound">mi · dem · bu · la · nı · yor</div><div class="meaning">Mir ist übel. (Wörtlich etwa: Mein Magen wird flau.)</div></article>
+<article class="card"><div class="word">Mideniz bulanıyor mu?</div><div class="sound">mi · de · niz · bu · la · nı · yor · mu</div><div class="meaning">Ist Ihnen übel?</div></article>
+<article class="card"><div class="word">Midem bulanmıyor.</div><div class="sound">mi · dem · bu · lan · mı · yor</div><div class="meaning">Mir ist nicht übel.</div></article>
+<article class="card"><div class="word">Evet, midem bulanıyor.</div><div class="sound">e · vet · mi · dem · bu · la · nı · yor</div><div class="meaning">Ja, mir ist übel.</div></article>
+<article class="card"><div class="word">Hayır, midem bulanmıyor.</div><div class="sound">ha · yır · mi · dem · bu · lan · mı · yor</div><div class="meaning">Nein, mir ist nicht übel.</div></article>
+</div></section>
+
+<section class="print-page"><h2>Fieber und Frieren</h2><div class="grid">
+<article class="card"><div class="word">Ateşiniz var mı?</div><div class="sound">a · te · schi · niz · var · mı</div><div class="meaning">Haben Sie Fieber?</div></article>
+<article class="card"><div class="word">Ateşim var.</div><div class="sound">a · te · schim · var</div><div class="meaning">Ich habe Fieber.</div></article>
+<article class="card"><div class="word">Üşüyorum.</div><div class="sound">ü · schü · yo · rum</div><div class="meaning">Ich friere.</div></article>
+<article class="card"><div class="word">Üşüyor musunuz?</div><div class="sound">ü · schü · yor · mu · su · nuz</div><div class="meaning">Frieren Sie?</div></article>
+<article class="card"><div class="word">Üşümüyorum.</div><div class="sound">ü · schü · mü · yo · rum</div><div class="meaning">Ich friere nicht.</div></article>
+</div></section>
+
+
+<section class="print-page"><h2>Angebote und Versorgung</h2><div class="grid">
+<article class="card"><div class="word">Battaniye</div><div class="sound">bat · ta · ni · ye</div><div class="meaning">Decke</div></article>
+<article class="card"><div class="word">Size bir battaniye vereyim.</div><div class="sound">si · ze · bir · bat · ta · ni · ye · ve · re · yim</div><div class="meaning">Ich gebe Ihnen eine Decke. / Soll ich Ihnen eine Decke geben?</div></article>
+<article class="card"><div class="word">Battaniye ister misiniz?</div><div class="sound">bat · ta · ni · ye · is · ter · mi · si · niz</div><div class="meaning">Möchten Sie eine Decke?</div></article>
+<article class="card"><div class="word">Su ister misiniz?</div><div class="sound">su · is · ter · mi · si · niz</div><div class="meaning">Möchten Sie Wasser?</div></article>
+<article class="card"><div class="word">Çay ister misiniz?</div><div class="sound">tschai · is · ter · mi · si · niz</div><div class="meaning">Möchten Sie Tee?</div></article>
+<article class="card"><div class="word">Evet, lütfen.</div><div class="sound">e · vet · lüt · fen</div><div class="meaning">Ja, bitte.</div></article>
+<article class="card"><div class="word">Hayır, teşekkürler.</div><div class="sound">ha · yır · te · şek · kür · ler</div><div class="meaning">Nein, danke.</div></article>
+</div></section>
+
+
+<section class="print-page"><h2>Schmerz lokalisieren</h2><div class="grid">
+<article class="card"><div class="word">Yeri gösterin.</div><div class="sound">ye · ri · gös · te · rin</div><div class="meaning">Zeigen Sie die Stelle.</div></article>
+<article class="card"><div class="word">Lütfen yeri gösterin.</div><div class="sound">lüt · fen · ye · ri · gös · te · rin</div><div class="meaning">Bitte zeigen Sie die Stelle.</div></article>
+<article class="card"><div class="word">Ağrının olduğu yer</div><div class="sound">aa · rı · nın · ol · du · u · yer</div><div class="meaning">Die Stelle, an der es schmerzt.</div></article>
+<article class="card"><div class="word">Lütfen ağrının olduğu yeri gösterin.</div><div class="sound">lüt · fen · aa · rı · nın · ol · du · u · ye · ri · gös · te · rin</div><div class="meaning">Bitte zeigen Sie die Stelle, an der es schmerzt.</div></article>
+</div></section>
+
+</body></html>
+</script>
+
+<script>
+(function(){
+'use strict';
+// Dateinamen, unter denen die Wortkarten-Datei gesucht wird (im selben Ordner wie diese App)
+var FILES = ['sprachbegleiter.html','sprachbegleiter_update.html'];
+// Wiederholungsabstände in Tagen je Stufe (Folgetag, 3 Tage, 1 Woche, 2 Wochen, 1 Monat, 2 Monate)
+var INTERVALS = [0,1,3,7,14,30,60];
+var DAY = 86400000;
+
+var $ = function(id){return document.getElementById(id);};
+var store = {
+  get:function(k,d){try{var v=localStorage.getItem('tt_'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set:function(k,v){try{localStorage.setItem('tt_'+k,JSON.stringify(v));}catch(e){}}
+};
+
+var cards = [], progress = store.get('progress',{}), queue = [], cur = null, total = 0, stats = {right:0,wrong:0};
+var settings = store.get('settings',{dir:'td',mode:'flip',scope:'due',cat:'',newCount:5});
+
+function today(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+// ---------- Wortkarten aus der HTML-Datei lesen ----------
+function parseVocab(html){
+  var doc = new DOMParser().parseFromString(html,'text/html');
+  var out = [], seen = {};
+  doc.querySelectorAll('.card').forEach(function(c){
+    var w=c.querySelector('.word'), m=c.querySelector('.meaning'), s=c.querySelector('.sound');
+    if(!w||!m) return;
+    var tr=w.textContent.replace(/\s+/g,' ').trim(), de=m.textContent.replace(/\s+/g,' ').trim();
+    if(!tr||!de||seen[tr]) return;
+    seen[tr]=1;
+    var sec=c.closest('section'), h=sec&&sec.querySelector('h2');
+    out.push({id:tr,tr:tr,de:de,sound:s?s.textContent.trim():'',cat:h?h.textContent.trim():'Allgemein'});
+  });
+  return out;
+}
+
+function loadFromNet(){
+  var i=0;
+  function next(){
+    if(i>=FILES.length) return Promise.reject();
+    var f=FILES[i++];
+    return fetch(f+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw 0; return r.text();
+    }).then(function(t){var c=parseVocab(t); if(!c.length) throw 0; return {cards:c,src:f};})
+      .catch(next);
+  }
+  return next();
+}
+
+function useCards(list, srcText){
+  cards = list;
+  var known = store.get('known',null);
+  var ids = cards.map(function(c){return c.id;});
+  if(known){
+    var added = cards.filter(function(c){return known.indexOf(c.id)<0;});
+    if(added.length){
+      $('news').innerHTML='✨ <b>'+added.length+' neue Karte'+(added.length>1?'n':'')+'</b> seit dem letzten Mal: '+
+        added.slice(0,8).map(function(c){return esc(c.tr);}).join(' · ')+(added.length>8?' …':'');
+      $('news').classList.remove('hidden');
+    }
+  }
+  store.set('known',ids);
+  $('source').textContent = srcText;
+  fillCats(); renderStats();
+}
+
+function loadAll(){
+  $('source').textContent='Lade Karten …';
+  loadFromNet().then(function(r){
+    useCards(r.cards,'Geladen aus „'+r.src+'“ – immer der neueste Stand.');
+  }).catch(function(){
+    var snap = parseVocab($('snapshot').textContent);
+    useCards(snap,'Datei nicht gefunden – eingebaute Kopie wird genutzt. Tipp: „Datei öffnen“ wählt deine aktuelle Wortkarten-Datei.');
+  });
+}
+
+// ---------- Lernstand ----------
+function key(c,dir){return c.id+'|'+dir;}
+function dirsFor(){return settings.dir==='mix'?['td','dt']:[settings.dir];}
+function renderStats(){
+  var t=today(), due=0, neu=0, safe=0, dirs=dirsFor();
+  cards.forEach(function(c){dirs.forEach(function(d){
+    var p=progress[key(c,d)];
+    if(!p) neu++; else { if(p.due<=t) due++; if(p.box>=3) safe++; }
+  });});
+  $('sTotal').textContent=cards.length; $('sDue').textContent=due; $('sNew').textContent=neu; $('sSafe').textContent=safe;
+}
+function fillCats(){
+  var sel=$('cat'), cats=[];
+  cards.forEach(function(c){if(cats.indexOf(c.cat)<0)cats.push(c.cat);});
+  sel.innerHTML='<option value="">Alle Kategorien</option>'+cats.map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+  sel.value = cats.indexOf(settings.cat)>=0?settings.cat:'';
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
+
+function buildQueue(){
+  var t=today(), due=[], neu=[], all=[];
+  cards.forEach(function(c){
+    if(settings.cat && c.cat!==settings.cat) return;
+    var dirs = settings.dir==='mix' ? [Math.random()<.5?'td':'dt'] : [settings.dir];
+    dirs.forEach(function(d){
+      var item={c:c,dir:d}, p=progress[key(c,d)];
+      all.push(item);
+      if(!p) neu.push(item); else if(p.due<=t) due.push(item);
+    });
+  });
+  if(settings.scope==='all') return shuffle(all);
+  // neue Karten in der Reihenfolge der Datei (so wie gelernt), Wiederholungen gemischt
+  return shuffle(due).concat(neu.slice(0, settings.newCount));
+}
+
+function grade(item, ok){
+  var k=key(item.c,item.dir), p=progress[k]||{box:0,due:0};
+  if(ok){ p.box=Math.min(p.box+1,INTERVALS.length-1); p.due=today()+INTERVALS[p.box]*DAY; stats.right++; }
+  else { p.box=0; p.due=today(); stats.wrong++;
+    // falsch beantwortete Karte kommt in dieser Runde nach ein paar Karten nochmal
+    queue.splice(Math.min(3,queue.length),0,{c:item.c,dir:item.dir,again:true}); }
+  if(item.again && ok) p.box=1, p.due=today()+DAY; // erst beim 2. Versuch gewusst → morgen wieder
+  progress[k]=p; store.set('progress',progress);
+}
+
+// ---------- Tippfehler-tolerante Prüfung ----------
+function norm(s){
+  s=String(s).replace(/\(.*?\)/g,' ').replace(/İ/g,'i').replace(/I/g,'i').toLowerCase();
+  var map={'ı':'i','ş':'s','ç':'c','ğ':'g','ü':'u','ö':'o','â':'a','î':'i','û':'u','ä':'a','ß':'ss'};
+  s=s.replace(/[ışçğüöâîûäß]/g,function(c){return map[c];});
+  s=s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  s=s.replace(/['’`´]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  return s;
+}
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i];}
+  for(j=0;j<=n;j++){d[0][j]=j;}
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function check(input, target){
+  var u=norm(input); if(!u) return 'no';
+  var alts=target.split('/').map(norm).filter(Boolean), best=1e9, bestLen=1;
+  alts.forEach(function(a){
+    var d=Math.min(lev(u,a), lev(u.replace(/ /g,''),a.replace(/ /g,'')));
+    if(d<best){best=d;bestLen=a.length;}
+  });
+  var allowed = bestLen<=4?1:bestLen<=10?2:Math.ceil(bestLen*0.2);
+  return best===0?'exact':best<=allowed?'close':'no';
+}
+
+// ---------- Anzeige ----------
+function speakTR(text){
+  if(!('speechSynthesis' in window)) return;
+  var u=new SpeechSynthesisUtterance(text); u.lang='tr-TR'; u.rate=.85;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function trFace(c){
+  return '<div class="cat">'+esc(c.cat)+'</div><div class="word">'+esc(c.tr)+'</div>'+
+    (c.sound?'<div class="sound">'+esc(c.sound)+'</div>':'')+
+    '<button class="speak" data-say="1">🔊 Anhören</button>';
+}
+function deFace(c){return '<div class="cat">'+esc(c.cat)+'</div><div class="meaning">'+esc(c.de)+'</div>';}
+
+var answered=false, typedResult=null, lastPrev=null;
+function show(){
+  if(!queue.length){ finish(); return; }
+  cur=queue.shift(); answered=false; typedResult=null;
+  var c=cur.c, td=cur.dir==='td';
+  $('card').classList.remove('flipped');
+  setTimeout(function(){
+    $('front').innerHTML=(td?trFace(c):deFace(c))+'<div class="hint">'+(td?'Was heißt das auf Deutsch?':'Wie sagt man das auf Türkisch?')+'<br>Tippen zum Umdrehen</div>';
+    $('back').innerHTML=td?deFace(c):trFace(c);
+  }, $('card').classList.contains('flipped')?250:0);
+  $('result').textContent='';
+  $('counter').textContent=(total-queue.length)+' / '+total+(cur.again?' · Wiederholung':'');
+  $('barFill').style.width=Math.round((total-queue.length-1)/total*100)+'%';
+  $('rateArea').classList.add('hidden'); $('nextArea').classList.add('hidden'); $('overrideBtn').classList.add('hidden');
+  var write=settings.mode==='write';
+  $('writeArea').classList.toggle('hidden',!write);
+  if(write){ $('answer').value=''; $('answer').disabled=false; $('checkBtn').disabled=false; setTimeout(function(){$('answer').focus();},50); }
+}
+function flip(){
+  var f=$('card').classList.toggle('flipped');
+  if(f && !answered && typedResult===null){ $('rateArea').classList.remove('hidden'); $('writeArea').classList.add('hidden'); }
+}
+function doCheck(){
+  if(answered) return;
+  var c=cur.c, target=cur.dir==='td'?c.de:c.tr, r=check($('answer').value,target);
+  var pk=progress[key(c,cur.dir)]; lastPrev=pk?{box:pk.box,due:pk.due}:null;
+  typedResult=r; answered=true;
+  $('answer').disabled=true; $('checkBtn').disabled=true;
+  $('card').classList.add('flipped');
+  var el=$('result');
+  if(r==='exact'){el.className='result ok';el.textContent='✓ Richtig!';}
+  else if(r==='close'){el.className='result ok';el.textContent='✓ Richtig (kleiner Tippfehler ist okay)';}
+  else {el.className='result no';el.textContent='✗ Leider nicht – schau dir die Lösung an.';$('overrideBtn').classList.remove('hidden');}
+  grade(cur, r!=='no');
+  $('nextArea').classList.remove('hidden');
+  if(cur.dir==='dt') speakTR(c.tr);
+}
+function rate(ok){ if(answered) return; answered=true; grade(cur,ok); show(); }
+function override(){
+  // letzte Bewertung "falsch" zurücknehmen und als richtig werten
+  var k=key(cur.c,cur.dir);
+  for(var i=0;i<queue.length;i++){ if(queue[i].c===cur.c && queue[i].again){ queue.splice(i,1); break; } }
+  if(lastPrev) progress[k]=lastPrev; else delete progress[k];
+  stats.wrong--; grade(cur,true);
+  $('result').className='result ok'; $('result').textContent='✓ Als richtig gewertet';
+  $('overrideBtn').classList.add('hidden');
+}
+function finish(){
+  $('practice').classList.add('hidden'); $('done').classList.remove('hidden');
+  $('doneText').innerHTML='<b>'+stats.right+'</b>× gewusst, <b>'+stats.wrong+'</b>× noch nicht.<br><br>'+
+    '<span class="small">Die Karten kommen automatisch wieder: am Folgetag, nach 3 Tagen, nach 1 Woche und später. Nicht gewusste Karten starten wieder von vorn.</span>';
+}
+function start(){
+  settings={dir:$('dir').value,mode:$('mode').value,scope:$('scope').value,cat:$('cat').value,newCount:Math.max(0,parseInt($('newCount').value,10)||0)};
+  store.set('settings',settings);
+  queue=buildQueue();
+  if(!queue.length){
+    if(confirm('Heute ist nichts fällig und es gibt keine neuen Karten. Stattdessen alle Karten frei üben?')){
+      settings.scope='all'; queue=buildQueue();
+    } else return;
+  }
+  total=queue.length; stats={right:0,wrong:0};
+  $('home').classList.add('hidden'); $('done').classList.add('hidden'); $('practice').classList.remove('hidden');
+  $('news').classList.add('hidden');
+  show();
+}
+function goHome(){
+  $('practice').classList.add('hidden'); $('done').classList.add('hidden'); $('home').classList.remove('hidden');
+  renderStats(); window.scrollTo(0,0);
+}
+
+// ---------- Sperre mit Face-ID / Fingerabdruck / Windows Hello ----------
+function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)));}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a;}
+var canLock = window.isSecureContext && window.PublicKeyCredential && navigator.credentials;
+function renderLockSetup(){
+  var el=$('lockSetup');
+  if(!canLock){ el.innerHTML='<div class="small">Face-ID-Sperre geht nur, wenn die App über https läuft (z. B. GitHub Pages).</div>'; return; }
+  var on=!!store.get('lockId',null);
+  el.innerHTML='<button class="sec big" id="lockToggle" style="font-size:14px">'+(on?'🔓 Sperre auf diesem Gerät entfernen':'🔒 Sperre mit Face-ID / Fingerabdruck einrichten')+'</button>';
+  $('lockToggle').onclick=function(){
+    if(on){ if(confirm('Sperre auf diesem Gerät entfernen?')){ store.set('lockId',null); renderLockSetup(); } return; }
+    navigator.credentials.create({publicKey:{
+      challenge:rnd(32), rp:{name:'Türkisch-Trainer'},
+      user:{id:rnd(16),name:'tuerkisch-trainer',displayName:'Türkisch-Trainer'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},
+      timeout:60000
+    }}).then(function(cred){ store.set('lockId',b64(cred.rawId)); alert('Sperre eingerichtet. Beim nächsten Öffnen wird nach Face-ID / Fingerabdruck gefragt.'); renderLockSetup(); })
+      .catch(function(e){ alert('Einrichten hat nicht geklappt: '+(e&&e.message||e)); });
+  };
+}
+function unlock(){
+  var id=store.get('lockId',null);
+  $('lockMsg').textContent='';
+  navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}})
+    .then(function(){ $('lock').classList.add('hidden'); })
+    .catch(function(){ $('lockMsg').textContent='Nicht erkannt – bitte nochmal versuchen.'; });
+}
+
+// ---------- Start ----------
+$('dir').value=settings.dir; $('mode').value=settings.mode; $('scope').value=settings.scope; $('newCount').value=settings.newCount;
+$('dir').onchange=function(){settings.dir=this.value;renderStats();};
+$('startBtn').onclick=start; $('quitBtn').onclick=goHome; $('homeBtn').onclick=goHome;
+$('card').onclick=function(e){ if(e.target.getAttribute('data-say')){ e.stopPropagation(); speakTR(cur.c.tr); return; } flip(); };
+$('checkBtn').onclick=doCheck;
+$('answer').onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); if(!answered) doCheck(); else show(); } };
+$('wrongBtn').onclick=function(){rate(false);}; $('rightBtn').onclick=function(){rate(true);};
+$('nextBtn').onclick=show; $('overrideBtn').onclick=override;
+$('reloadBtn').onclick=loadAll;
+$('fileBtn').onclick=function(){$('fileInput').click();};
+$('fileInput').onchange=function(){
+  var f=this.files[0]; if(!f) return;
+  f.text().then(function(t){var c=parseVocab(t); if(!c.length){alert('In dieser Datei wurden keine Wortkarten gefunden.');return;} useCards(c,'Geladen aus „'+f.name+'“.');});
+};
+$('resetBtn').onclick=function(){ if(confirm('Wirklich den ganzen Lernstand auf diesem Gerät löschen?')){ progress={}; store.set('progress',progress); renderStats(); } };
+document.addEventListener('keydown',function(e){
+  if($('practice').classList.contains('hidden')||document.activeElement===$('answer')) return;
+  if(e.key===' '){e.preventDefault();flip();}
+  else if(e.key==='ArrowRight'&&!$('rateArea').classList.contains('hidden')) rate(true);
+  else if(e.key==='ArrowLeft'&&!$('rateArea').classList.contains('hidden')) rate(false);
+  else if(e.key==='Enter'&&!$('nextArea').classList.contains('hidden')) show();
+});
+renderLockSetup();
+if(canLock && store.get('lockId',null)){ $('lock').classList.remove('hidden'); $('unlockBtn').onclick=unlock; }
+loadAll();
+})();
+</script>
+</body>
+</html>

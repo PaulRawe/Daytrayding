@@ -761,7 +761,7 @@ function renderBrowse(){
       n++;
       if(it.dlg){
         var show=$('bShow').checked;
-        part+='<div class="bitem"><div class="w" style="font-size:16px">'+esc(it.t)+'</div><div class="s">'+(it.drill?'':'Übt: ')+esc(it.x)+'</div>'+
+        part+='<div class="bitem"><div class="w" style="font-size:16px">'+esc(it.t)+'</div><div class="s">'+esc(it.x)+'</div>'+
           (it.drill?'<div class="small" style="margin:4px 0">Links lesen, Lösung selbst sagen, dann antippen.</div>':'')+
           it.lines.map(function(l){
             return '<div class="dl" data-rev="1">'+(l.who?'<span class="who '+esc(l.who)+'">'+esc(l.who)+'</span>':'<span>→</span>')+

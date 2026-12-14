@@ -56,6 +56,13 @@ button:disabled{opacity:.5}
 .bitem .ex{font-size:14px;color:#397158;margin-top:4px}
 .bitem .ex b{color:#183d2d}
 .sbtn{float:right;background:#e6ece8;color:#244b3a;padding:4px 9px;font-size:14px}
+.dl{border-top:1px solid #eef2ef;padding:7px 0;display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:start;cursor:pointer}
+.dl .who{font-weight:700;color:#fff;background:#527d69;border-radius:50%;width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center}
+.dl .who.H{background:#b07a3b}.dl .who.K{background:#5a6fa8}
+.dl .tr{font-size:16px;font-weight:700;color:#183d2d}
+.dl .de{font-size:14px;color:#4b5d55;margin-top:2px}
+.dl .de.cov{color:transparent;background:#e6ece8;border-radius:5px;user-select:none}
+.legend{font-size:12px;color:#4b5d55;margin:8px 0}
 #lock{position:fixed;inset:0;background:#244b3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;padding:20px;text-align:center}
 #lock button{background:#fff;color:#244b3a}
 </style>
@@ -104,6 +111,7 @@ button:disabled{opacity:.5}
       <label>Neue Karten pro Runde</label>
       <input type="number" id="newCount" min="0" max="50" value="5">
       <button class="big" id="startBtn">▶ Los geht's</button>
+      <button class="sec big" id="talkBtn" style="margin-top:8px">💬 Gespräche und Umformen üben</button>
       <button class="sec big" id="browseBtn" style="margin-top:8px">📖 Stöbern: Karten, Eselsbrücken, Bausteine</button>
     </div>
     <div class="box">
@@ -153,6 +161,8 @@ button:disabled{opacity:.5}
     </div>
     <input type="text" id="bSearch" placeholder="Suchen (türkisch oder deutsch) …" autocomplete="off" autocorrect="off" spellcheck="false">
     <select id="bCat" style="margin-top:8px"></select>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400;color:#17231f"><input type="checkbox" id="bShow"> Übersetzungen sofort zeigen</label>
+    <div class="legend">Gespräche: Übersetzung ist verdeckt – erst selbst überlegen, dann antippen. <b style="color:#527d69">P</b> = du (Pflege) · <b style="color:#b07a3b">H</b> = Patient/in · <b style="color:#5a6fa8">K</b> = Kollegin</div>
     <div id="bList"></div>
   </div>
 
@@ -177,7 +187,7 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 2026-12-12: Lernrhythmus 60/30/10 und zeitversetzte aktive Wiederholung dokumentiert. Neue Kategorien „Fieber und Frieren“ sowie „Angebote und Versorgung“ mit alltagsnahen Pflegeformulierungen ergänzt.
 2026-12-13: Neue Karten zu Schmerzlokalisation, Schmerzmittel, Wirkung von Medikamenten sowie Müdigkeit/Erschöpfung ergänzt. Verneinung „yorulmadım“ aufgenommen.
 2026-12-13: Neue Kategorie „Komplimente und Kolleginnen“ ergänzt; informelle Du-Form (sen) mit Beispielen und Aussprachehilfen aufgenommen.
-2026-12-13: Nachschlage-Kategorien „Eselsbrücken“ und „Bausteine – wiederkehrende Strukturen“ ergänzt (Klasse „tip“, werden in der Lern-App nicht abgefragt, nur zum Stöbern).
+2026-12-14: Neue Kategorie „Zeit haben und warten“ ergänzt. Formen für Verfügbarkeit, kurze Wartebitten und die informelle Du-Frage aufgenommen. Lernmethode um konsequenten aktiven Abruf ohne vorweg sichtbare Übersetzung erweitert.
 -->
 
 <html lang="de">
@@ -187,7 +197,6 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 <title>Türkische Wortkarten</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f5f2;color:#17231f;font-family:Arial,Helvetica,sans-serif}.screen-note{max-width:900px;margin:0 auto 18px;padding:12px 16px;border:1px solid #d5ded8;border-radius:8px;background:#fff;font-size:14px}.print-page{max-width:900px;margin:0 auto 22px;padding:22px;background:#fff;border:1px solid #dce3de;border-radius:8px}h2{margin:0 0 14px;padding:0 0 7px;border-bottom:2px solid #527d69;color:#244b3a;font-size:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-height:82px;padding:10px 12px;border:1px solid #cbd6cf;border-radius:7px;break-inside:avoid;page-break-inside:avoid}.word{margin-bottom:4px;font-size:18px;line-height:1.2;font-weight:700;color:#183d2d}.sound{margin-bottom:4px;font-size:12px;line-height:1.35;color:#397158;letter-spacing:.15px}.meaning{font-size:14px;line-height:1.3;font-weight:600}@media(max-width:600px){body{padding:10px}.print-page{padding:14px}.grid{grid-template-columns:1fr}}@page{size:A4 portrait;margin:12mm}@media print{html,body{width:100%;margin:0!important;padding:0!important;background:#fff!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.screen-note{display:none!important}.print-page{width:186mm;max-width:none;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;break-after:page;page-break-after:always}.print-page:last-child{break-after:auto;page-break-after:auto}h2{margin:0 0 7mm;padding-bottom:2mm;font-size:14pt;break-after:avoid;page-break-after:avoid}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm}.card{min-height:25mm;padding:3mm 3.5mm;border:.3mm solid #aebbb2;border-radius:1.5mm}.word{font-size:14pt;margin-bottom:1.2mm}.sound{font-size:9.5pt;margin-bottom:1mm}.meaning{font-size:10.5pt}}
-.tip{padding:10px 12px;border:1px dashed #9cb8a8;border-radius:7px;background:#f7fbf8;break-inside:avoid;page-break-inside:avoid}.tip-title{font-size:15px;font-weight:700;color:#183d2d;margin-bottom:4px}.tip-text{font-size:13px;line-height:1.4}.tip-ex{font-size:13px;color:#397158;margin-top:5px}.tip-ex b{color:#183d2d}
 </style>
 </head>
 <body>
@@ -315,6 +324,145 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 <article class="card"><div class="word">Seninle çalışmak çok güzel.</div><div class="sound">se · nin · le · tscha · lış · mak · tschok · gü · zel</div><div class="meaning">Es ist sehr schön, mit dir zu arbeiten.</div></article>
 </div></section>
 
+<section class="print-page"><h2>Zeit haben und warten</h2><div class="grid">
+<article class="card"><div class="word">Müsait misin?</div><div class="sound">mü · sa · it · mi · sin</div><div class="meaning">Hast du Zeit? / Bist du gerade frei?</div></article>
+<article class="card"><div class="word">Evet, müsaitim.</div><div class="sound">e · vet · mü · sa · i · tim</div><div class="meaning">Ja, ich habe Zeit. / Ja, ich bin verfügbar.</div></article>
+<article class="card"><div class="word">Hayır, müsait değilim.</div><div class="sound">ha · yır · mü · sa · it · de · i · lim</div><div class="meaning">Nein, ich habe keine Zeit. / Nein, ich bin nicht verfügbar.</div></article>
+<article class="card"><div class="word">Biraz müsait misin?</div><div class="sound">bi · raz · mü · sa · it · mi · sin</div><div class="meaning">Hast du kurz / ein bisschen Zeit?</div></article>
+<article class="card"><div class="word">Biraz bekler misin?</div><div class="sound">bi · raz · bek · ler · mi · sin</div><div class="meaning">Kannst du kurz warten?</div></article>
+<article class="card"><div class="word">Biraz bekle lütfen.</div><div class="sound">bi · raz · bek · le · lüt · fen</div><div class="meaning">Warte bitte kurz.</div></article>
+<article class="card"><div class="word">Biraz bekler misin lütfen?</div><div class="sound">bi · raz · bek · ler · mi · sin · lüt · fen</div><div class="meaning">Kannst du bitte kurz warten?</div></article>
+</div></section>
+
+</body></html>
+</script>
+<script id="snapshot2" type="text/plain"><!DOCTYPE html>
+<!--
+ZUSATZ zum Türkischen Sprachbegleiter – Nachschlagen und Gespräche.
+Wird von der Lern-App zusätzlich zu sprachbegleiter.html geladen, aber nicht abgefragt (nur „Stöbern“).
+Gespräche und Umform-Übungen nutzen nur Wörter aus den vorhandenen Wortkarten.
+Rollen: P = Paul (Pflege), H = Patient/in, K = Kollegin.
+Stand: 2026-12-14
+-->
+<html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Türkisch – Zusatz: Gespräche, Eselsbrücken, Bausteine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f5f2;color:#17231f;font-family:Arial,Helvetica,sans-serif}.screen-note{max-width:900px;margin:0 auto 18px;padding:12px 16px;border:1px solid #d5ded8;border-radius:8px;background:#fff;font-size:14px}.print-page{max-width:900px;margin:0 auto 22px;padding:22px;background:#fff;border:1px solid #dce3de;border-radius:8px}h2{margin:0 0 14px;padding:0 0 7px;border-bottom:2px solid #527d69;color:#244b3a;font-size:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{min-height:82px;padding:10px 12px;border:1px solid #cbd6cf;border-radius:7px;break-inside:avoid;page-break-inside:avoid}.word{margin-bottom:4px;font-size:18px;line-height:1.2;font-weight:700;color:#183d2d}.sound{margin-bottom:4px;font-size:12px;line-height:1.35;color:#397158;letter-spacing:.15px}.meaning{font-size:14px;line-height:1.3;font-weight:600}@media(max-width:600px){body{padding:10px}.print-page{padding:14px}.grid{grid-template-columns:1fr}}@page{size:A4 portrait;margin:12mm}@media print{html,body{width:100%;margin:0!important;padding:0!important;background:#fff!important;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.screen-note{display:none!important}.print-page{width:186mm;max-width:none;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;break-after:page;page-break-after:always}.print-page:last-child{break-after:auto;page-break-after:auto}h2{margin:0 0 7mm;padding-bottom:2mm;font-size:14pt;break-after:avoid;page-break-after:avoid}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm}.card{min-height:25mm;padding:3mm 3.5mm;border:.3mm solid #aebbb2;border-radius:1.5mm}.word{font-size:14pt;margin-bottom:1.2mm}.sound{font-size:9.5pt;margin-bottom:1mm}.meaning{font-size:10.5pt}}
+.tip{padding:10px 12px;border:1px dashed #9cb8a8;border-radius:7px;background:#f7fbf8;break-inside:avoid;page-break-inside:avoid}.tip-title{font-size:15px;font-weight:700;color:#183d2d;margin-bottom:4px}.tip-text{font-size:13px;line-height:1.4}.tip-ex{font-size:13px;color:#397158;margin-top:5px}.tip-ex b{color:#183d2d}.stack{display:grid;gap:10px}.dialog,.drill{padding:10px 12px;border:1px solid #cbd6cf;border-radius:7px;break-inside:avoid;page-break-inside:avoid}.dialog-note{font-size:12px;color:#397158;margin-bottom:6px}.line{display:grid;grid-template-columns:22px 1fr 1fr;gap:8px;font-size:14px;padding:3px 0;border-top:1px solid #eef2ef}.who{font-weight:700;color:#527d69}.tr{font-weight:700;color:#183d2d}.de{color:#4b5d55}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;padding:3px 0;border-top:1px solid #eef2ef}.q{font-weight:700;color:#183d2d}.a{color:#397158}</style></head><body>
+<div class="screen-note">Zusatz zu den Wortkarten · P = Paul (Pflege), H = Patient/in, K = Kollegin · Zum Drucken <strong>Strg + P</strong>.</div>
+<section class="print-page info"><h2>Gespräche – nur mit bekannten Wörtern</h2><div class="stack">
+<article class="dialog"><div class="tip-title">Morgens im Zimmer</div><div class="dialog-note">Übt: Begrüßen, vorstellen, Sie-Form, evet / hayır, var / yok</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Günaydın!</span><span class="de">Guten Morgen!</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Günaydın.</span><span class="de">Guten Morgen.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Benim adım Paul.</span><span class="de">Mein Name ist Paul.</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Memnun oldum.</span><span class="de">Freut mich.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Ben de memnun oldum. İyi misiniz?</span><span class="de">Mich auch. Geht es Ihnen gut?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">İyiyim, teşekkürler.</span><span class="de">Mir geht es gut, danke.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Ağrınız var mı?</span><span class="de">Haben Sie Schmerzen?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Hayır, ağrım yok.</span><span class="de">Nein, ich habe keine Schmerzen.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Çok güzel. Su ister misiniz?</span><span class="de">Sehr schön. Möchten Sie Wasser?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, lütfen.</span><span class="de">Ja, bitte.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Tamam.</span><span class="de">In Ordnung.</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Wo tut es weh?</div><div class="dialog-note">Übt: Fragen mit mu / mı, mein ↔ Ihr (-ım ↔ -ınız), Verneinung</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Merhaba! İyi misiniz?</span><span class="de">Hallo! Geht es Ihnen gut?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Hayır. Ağrım var.</span><span class="de">Nein. Ich habe Schmerzen.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Nerede ağrınız var? Lütfen yeri gösterin.</span><span class="de">Wo haben Sie Schmerzen? Bitte zeigen Sie die Stelle.</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Başım ağrıyor.</span><span class="de">Mein Kopf tut weh.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Karnınız ağrıyor mu?</span><span class="de">Tut Ihr Bauch weh?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Hayır, karnım ağrımıyor.</span><span class="de">Nein, mein Bauch tut nicht weh.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Mideniz bulanıyor mu?</span><span class="de">Ist Ihnen übel?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, midem bulanıyor.</span><span class="de">Ja, mir ist übel.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Tamam. Ağrı kesici getireceğim.</span><span class="de">In Ordnung. Ich hole ein Schmerzmittel.</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Teşekkürler.</span><span class="de">Danke.</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Eine Stunde später</div><div class="dialog-note">Übt: Vergangenheit -dı, daha iyi, Ja/Nein</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">İlaç işe yaradı mı?</span><span class="de">Hat das Medikament gewirkt?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, biraz azaldı.</span><span class="de">Ja, es ist ein bisschen weniger geworden.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Daha iyi misiniz?</span><span class="de">Geht es Ihnen besser?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, iyiyim.</span><span class="de">Ja, mir geht es gut.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Mideniz bulanıyor mu?</span><span class="de">Ist Ihnen übel?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Hayır, midem bulanmıyor.</span><span class="de">Nein, mir ist nicht übel.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Çok güzel!</span><span class="de">Sehr schön!</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Abends: Fieber und Frieren</div><div class="dialog-note">Übt: Sie-Form -sunuz, var / yok, etwas anbieten</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">İyi akşamlar! Üşüyor musunuz?</span><span class="de">Guten Abend! Frieren Sie?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, üşüyorum.</span><span class="de">Ja, ich friere.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Ateşiniz var mı?</span><span class="de">Haben Sie Fieber?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Hayır, ateşim yok.</span><span class="de">Nein, ich habe kein Fieber.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Size bir battaniye vereyim.</span><span class="de">Ich gebe Ihnen eine Decke.</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Teşekkürler.</span><span class="de">Danke.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Çay ister misiniz?</span><span class="de">Möchten Sie Tee?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Hayır, teşekkürler.</span><span class="de">Nein, danke.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Tamam. İyi akşamlar!</span><span class="de">In Ordnung. Guten Abend!</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Müde nach dem Waschen</div><div class="dialog-note">Übt: Vergangenheit -dum / -madım, biraz</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Yoruldunuz mu?</span><span class="de">Sind Sie erschöpft?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, biraz yoruldum.</span><span class="de">Ja, ich bin ein bisschen erschöpft.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Su ister misiniz?</span><span class="de">Möchten Sie Wasser?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet, lütfen.</span><span class="de">Ja, bitte.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Daha iyi misiniz?</span><span class="de">Geht es Ihnen besser?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Evet. Yorulmadım, iyiyim.</span><span class="de">Ja. Ich bin nicht erschöpft, mir geht es gut.</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Wenn ich nicht verstehe</div><div class="dialog-note">Übt: Du → Sie umbauen: musun → musunuz</div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Ağrım var … başım … karnım …</span><span class="de">Ich habe Schmerzen … mein Kopf … mein Bauch …</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Anlamıyorum. Yavaş konuşur musunuz?</span><span class="de">Ich verstehe nicht. Können Sie langsam sprechen?</span></div>
+<div class="line"><span class="who" title="Patient/in">H</span><span class="tr">Tamam. Başım ağrıyor.</span><span class="de">In Ordnung. Mein Kopf tut weh.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Başınız ağrıyor. Tamam. Lütfen yeri gösterin.</span><span class="de">Ihr Kopf tut weh. In Ordnung. Bitte zeigen Sie die Stelle.</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Neue Kollegin kennenlernen</div><div class="dialog-note">Übt: Du-Form: -sın, -sin, musun</div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Merhaba! Türkçe konuşuyor musun?</span><span class="de">Hallo! Sprichst du Türkisch?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Biraz konuşuyorum.</span><span class="de">Ich spreche ein bisschen.</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Çok güzel! Senin adın ne?</span><span class="de">Sehr schön! Wie heißt du?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Benim adım Paul. Senin adın ne?</span><span class="de">Ich heiße Paul. Wie heißt du?</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Benim adım Ayşe. Nerelisin?</span><span class="de">Ich heiße Ayşe. Woher kommst du?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Almanya'danım.</span><span class="de">Ich komme aus Deutschland.</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Memnun oldum.</span><span class="de">Freut mich.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Ben de memnun oldum. Nasılsın?</span><span class="de">Mich auch. Wie geht es dir?</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">İyiyim. Sen nasılsın?</span><span class="de">Gut. Und dir?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">İyiyim, teşekkürler.</span><span class="de">Mir geht es gut, danke.</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Im Dienst: Hast du kurz Zeit?</div><div class="dialog-note">Übt: müsait, değil, bekler misin, Komplimente</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Biraz müsait misin?</span><span class="de">Hast du kurz Zeit?</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Hayır, müsait değilim. Biraz bekler misin?</span><span class="de">Nein, ich habe keine Zeit. Kannst du kurz warten?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Tamam.</span><span class="de">Okay.</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Evet, müsaitim.</span><span class="de">Ja, jetzt habe ich Zeit.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Teşekkürler! Çok naziksin.</span><span class="de">Danke! Du bist sehr nett.</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Seninle çalışmak çok güzel.</span><span class="de">Es ist sehr schön, mit dir zu arbeiten.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Çok iyisin!</span><span class="de">Du bist toll!</span></div>
+</article>
+</div></section>
+
+<section class="print-page info"><h2>Umformen – Sie, du, ja, nein</h2><div class="stack">
+<article class="drill"><div class="tip-title">Ich → Frage an Sie</div><div class="dialog-note">Aus „mein“ wird „Ihr“ (-ım → -ınız), dazu mı/mu. Bei Verben: -um → mu-sunuz.</div>
+<div class="pair"><span class="q">Ağrım var.</span><span class="a">Ağrınız var mı?</span></div>
+<div class="pair"><span class="q">Başım ağrıyor.</span><span class="a">Başınız ağrıyor mu?</span></div>
+<div class="pair"><span class="q">Karnım ağrıyor.</span><span class="a">Karnınız ağrıyor mu?</span></div>
+<div class="pair"><span class="q">Midem bulanıyor.</span><span class="a">Mideniz bulanıyor mu?</span></div>
+<div class="pair"><span class="q">Ateşim var.</span><span class="a">Ateşiniz var mı?</span></div>
+<div class="pair"><span class="q">Üşüyorum.</span><span class="a">Üşüyor musunuz?</span></div>
+<div class="pair"><span class="q">Yoruldum.</span><span class="a">Yoruldunuz mu?</span></div>
+<div class="pair"><span class="q">İyiyim.</span><span class="a">İyi misiniz?</span></div>
+</article>
+<article class="drill"><div class="tip-title">Du → Sie</div><div class="dialog-note">Kollegin duzen, Patientin siezen: -sın → -sınız, -sun → -sunuz, -sin → -siniz.</div>
+<div class="pair"><span class="q">Nasılsın?</span><span class="a">Nasılsınız?</span></div>
+<div class="pair"><span class="q">Türkçe konuşuyor musun?</span><span class="a">Türkçe konuşuyor musunuz?</span></div>
+<div class="pair"><span class="q">Yavaş konuşur musun?</span><span class="a">Yavaş konuşur musunuz?</span></div>
+<div class="pair"><span class="q">Müsait misin?</span><span class="a">Müsait misiniz?</span></div>
+<div class="pair"><span class="q">Biraz bekler misin?</span><span class="a">Biraz bekler misiniz?</span></div>
+<div class="pair"><span class="q">İyi misin?</span><span class="a">İyi misiniz?</span></div>
+</article>
+<article class="drill"><div class="tip-title">Ja und Nein antworten</div><div class="dialog-note">var ↔ yok · -ıyor ↔ -mıyor · -dum ↔ -madım · müsaitim ↔ müsait değilim</div>
+<div class="pair"><span class="q">Ağrınız var mı?</span><span class="a">Evet, ağrım var. / Hayır, ağrım yok.</span></div>
+<div class="pair"><span class="q">Ateşiniz var mı?</span><span class="a">Evet, ateşim var. / Hayır, ateşim yok.</span></div>
+<div class="pair"><span class="q">Başınız ağrıyor mu?</span><span class="a">Evet, başım ağrıyor. / Hayır, başım ağrımıyor.</span></div>
+<div class="pair"><span class="q">Mideniz bulanıyor mu?</span><span class="a">Evet, midem bulanıyor. / Hayır, midem bulanmıyor.</span></div>
+<div class="pair"><span class="q">Üşüyor musunuz?</span><span class="a">Evet, üşüyorum. / Hayır, üşümüyorum.</span></div>
+<div class="pair"><span class="q">Yoruldunuz mu?</span><span class="a">Evet, yoruldum. / Hayır, yorulmadım.</span></div>
+<div class="pair"><span class="q">Müsait misin?</span><span class="a">Evet, müsaitim. / Hayır, müsait değilim.</span></div>
+<div class="pair"><span class="q">Su ister misiniz?</span><span class="a">Evet, lütfen. / Hayır, teşekkürler.</span></div>
+</article>
+</div></section>
+
 <section class="print-page info"><h2>Eselsbrücken</h2><div class="grid">
 <article class="tip"><div class="tip-title">ğ – das stille g</div><div class="tip-text">Das ğ trägt ein Hütchen und schläft: Man hört es nicht. Es macht nur den Vokal davor länger.</div><div class="tip-ex">ağrı → „aa-rı“ · getireceğim → „ge-ti-re-dsche-im“</div></article>
 <article class="tip"><div class="tip-title">ı – das i ohne Punkt</div><div class="tip-text">Ohne Punkt ist der Laut auch „leer“: ein dumpfes i wie das e am Ende von „bitte“, Lippen dabei nicht spitzen.</div><div class="tip-ex">Hayır · anlamıyorum · ağrınız</div></article>
@@ -332,6 +480,7 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 <article class="tip"><div class="tip-title">Ağrı kesici = Schmerzmittel</div><div class="tip-text">Wörtlich „Schmerz-Schneider“: kesmek heißt schneiden.</div></article>
 <article class="tip"><div class="tip-title">Yavaş = langsam</div><div class="tip-text">Klingt wie „ja, wasch“ – und Waschen dauert.</div></article>
 <article class="tip"><div class="tip-title">Yorulmak = müde werden</div><div class="tip-text">„Yo, ruh dich mal aus.“</div></article>
+<article class="tip"><div class="tip-title">Müsait = frei, hat Zeit</div><div class="tip-text">Klingt ein bisschen wie „Muße-Zeit“.</div></article>
 </div></section>
 
 <section class="print-page info"><h2>Bausteine – wiederkehrende Strukturen</h2><div class="grid">
@@ -351,6 +500,9 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 <article class="tip"><div class="tip-title">ister misiniz? – möchten Sie?</div><div class="tip-text">Fester Baustein: Ding + ister misiniz.</div><div class="tip-ex">Su <b>ister misiniz</b>? · Çay <b>ister misiniz</b>?</div></article>
 <article class="tip"><div class="tip-title">-dan / -den – aus, von</div><div class="tip-text">Herkunft. Bei Namen mit Apostroph.</div><div class="tip-ex">Almanya<b>'dan</b>ım = ich bin aus Deutschland</div></article>
 <article class="tip"><div class="tip-title">-le / -la – mit</div><div class="tip-text">„mit“ hängt hinten dran.</div><div class="tip-ex">senin<b>le</b> = mit dir</div></article>
+<article class="tip"><div class="tip-title">değil – nicht (bei „sein“)</div><div class="tip-text">Bei Eigenschaften und Zuständen kommt „değil“ statt -ma/-me. Die Personenendung hängt dann an değil.</div><div class="tip-ex">müsait <b>değilim</b> = ich habe keine Zeit</div></article>
+<article class="tip"><div class="tip-title">-er misin / -ır mısın – kannst du …?</div><div class="tip-text">Höfliche Bitte als Frage. Mit -siniz/-sunuz wird daraus die Sie-Form.</div><div class="tip-ex">bekl<b>er misin</b>? · konuş<b>ur musun</b>? → konuş<b>ur musunuz</b>?</div></article>
+<article class="tip"><div class="tip-title">Du oder Sie?</div><div class="tip-text">Du (sen): -sin, -sın, -sun … · Sie (siz): -siniz, -sınız, -sunuz … Kolleginnen duzen, Patientinnen und Patienten siezen.</div><div class="tip-ex">Nasıl<b>sın</b>? → Nasıl<b>sınız</b>? · Müsait mi<b>sin</b>? → Müsait mi<b>siniz</b>?</div></article>
 </div></section>
 
 </body></html>
@@ -394,9 +546,17 @@ function parseVocab(html){
   out.sections = [];
   doc.querySelectorAll('section').forEach(function(sec){
     var h=sec.querySelector('h2'), title=h?h.textContent.trim():'Allgemein', items=[];
-    sec.querySelectorAll('.card,.tip').forEach(function(el){
+    sec.querySelectorAll('.card,.tip,.dialog,.drill').forEach(function(el){
       var g=function(q){var e=el.querySelector(q);return e?e:null;};
-      if(el.classList.contains('tip')){
+      var tx=function(e,q){var x=e.querySelector(q);return x?x.textContent.trim():'';};
+      if(el.classList.contains('dialog')||el.classList.contains('drill')){
+        var lines=[];
+        el.querySelectorAll('.line,.pair').forEach(function(l){
+          if(l.classList.contains('line')) lines.push({who:tx(l,'.who'),tr:tx(l,'.tr'),de:tx(l,'.de')});
+          else lines.push({who:'',tr:tx(l,'.q'),de:tx(l,'.a')});
+        });
+        items.push({dlg:true,drill:el.classList.contains('drill'),t:tx(el,'.tip-title'),x:tx(el,'.dialog-note'),lines:lines});
+      } else if(el.classList.contains('tip')){
         items.push({tip:true,t:(g('.tip-title')||{}).textContent||'',x:(g('.tip-text')||{}).textContent||'',ex:g('.tip-ex')?g('.tip-ex').innerHTML:''});
       } else if(g('.word')&&g('.meaning')){
         items.push({tr:g('.word').textContent.trim(),s:g('.sound')?g('.sound').textContent.trim():'',m:g('.meaning').textContent.trim()});
@@ -437,12 +597,21 @@ function useCards(list, srcText){
   fillCats(); renderStats();
 }
 
+function withExtra(list, extraHtml){
+  var ex=parseVocab(extraHtml||'');
+  list.sections=(list.sections||[]).concat(ex.sections||[]);
+  return list;
+}
+function loadExtra(){
+  return fetch('zusatz.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();})
+    .catch(function(){return $('snapshot2').textContent;});
+}
 function loadAll(){
   $('source').textContent='Lade Karten …';
   loadFromNet().then(function(r){
-    useCards(r.cards,'Geladen aus „'+r.src+'“ – immer der neueste Stand.');
+    return loadExtra().then(function(x){ useCards(withExtra(r.cards,x),'Geladen aus „'+r.src+'“ – immer der neueste Stand.'); });
   }).catch(function(){
-    var snap = parseVocab($('snapshot').textContent);
+    var snap = withExtra(parseVocab($('snapshot').textContent), $('snapshot2').textContent);
     useCards(snap,'Datei nicht gefunden – eingebaute Kopie wird genutzt. Tipp: „Datei öffnen“ wählt deine aktuelle Wortkarten-Datei.');
   });
 }
@@ -587,10 +756,20 @@ function renderBrowse(){
     if(cat && sec.title!==cat) return;
     var part='';
     sec.items.forEach(function(it){
-      var txt=it.tip?(it.t+' '+it.x+' '+it.ex.replace(/<[^>]*>/g,'')):(it.tr+' '+it.m);
+      var txt=it.dlg?(it.t+' '+it.x+' '+it.lines.map(function(l){return l.tr+' '+l.de;}).join(' ')):it.tip?(it.t+' '+it.x+' '+it.ex.replace(/<[^>]*>/g,'')):(it.tr+' '+it.m);
       if(q && norm(txt).indexOf(q)<0) return;
       n++;
-      if(it.tip) part+='<div class="bitem tipi"><div class="w" style="font-size:16px">'+esc(it.t)+'</div><div class="m">'+esc(it.x)+'</div>'+(it.ex?'<div class="ex">'+cleanEx(it.ex)+'</div>':'')+'</div>';
+      if(it.dlg){
+        var show=$('bShow').checked;
+        part+='<div class="bitem"><div class="w" style="font-size:16px">'+esc(it.t)+'</div><div class="s">'+(it.drill?'':'Übt: ')+esc(it.x)+'</div>'+
+          (it.drill?'<div class="small" style="margin:4px 0">Links lesen, Lösung selbst sagen, dann antippen.</div>':'')+
+          it.lines.map(function(l){
+            return '<div class="dl" data-rev="1">'+(l.who?'<span class="who '+esc(l.who)+'">'+esc(l.who)+'</span>':'<span>→</span>')+
+              '<div><div class="tr">'+esc(l.tr)+'</div><div class="de'+(show?'':' cov')+'">'+esc(l.de)+'</div></div>'+
+              '<button class="sbtn" data-say="'+esc(l.tr)+'">🔊</button></div>';
+          }).join('')+'</div>';
+      }
+      else if(it.tip) part+='<div class="bitem tipi"><div class="w" style="font-size:16px">'+esc(it.t)+'</div><div class="m">'+esc(it.x)+'</div>'+(it.ex?'<div class="ex">'+cleanEx(it.ex)+'</div>':'')+'</div>';
       else part+='<div class="bitem"><button class="sbtn" data-say="'+esc(it.tr)+'">🔊</button><div class="w">'+esc(it.tr)+'</div>'+(it.s?'<div class="s">'+esc(it.s)+'</div>':'')+'<div class="m">'+esc(it.m)+'</div></div>';
     });
     if(part) html+='<div class="sect">'+esc(sec.title)+'</div>'+part;
@@ -672,11 +851,16 @@ $('nextBtn').onclick=show; $('overrideBtn').onclick=override;
 $('reloadBtn').onclick=loadAll;
 $('browseBtn').onclick=openBrowse; $('browseBack').onclick=goHome;
 $('bSearch').oninput=renderBrowse; $('bCat').onchange=renderBrowse;
-$('bList').onclick=function(e){ var t=e.target.closest('[data-say]'); if(t) speakTR(t.getAttribute('data-say')); };
+$('bList').onclick=function(e){
+  var t=e.target.closest('[data-say]'); if(t){ speakTR(t.getAttribute('data-say')); return; }
+  var r=e.target.closest('[data-rev]'); if(r){ var d=r.querySelector('.de'); if(d) d.classList.toggle('cov'); }
+};
+$('bShow').onchange=renderBrowse;
+$('talkBtn').onclick=function(){ openBrowse(); var o=[].slice.call($('bCat').options).filter(function(x){return /^Gespräche/.test(x.value);})[0]; if(o){ $('bCat').value=o.value; renderBrowse(); } };
 $('fileBtn').onclick=function(){$('fileInput').click();};
 $('fileInput').onchange=function(){
   var f=this.files[0]; if(!f) return;
-  f.text().then(function(t){var c=parseVocab(t); if(!c.length){alert('In dieser Datei wurden keine Wortkarten gefunden.');return;} useCards(c,'Geladen aus „'+f.name+'“.');});
+  f.text().then(function(t){var c=parseVocab(t); if(!c.length){alert('In dieser Datei wurden keine Wortkarten gefunden.');return;} useCards(withExtra(c,$('snapshot2').textContent),'Geladen aus „'+f.name+'“.');});
 };
 $('resetBtn').onclick=function(){ if(confirm('Wirklich den ganzen Lernstand auf diesem Gerät löschen?')){ progress={}; store.set('progress',progress); renderStats(); } };
 document.addEventListener('keydown',function(e){

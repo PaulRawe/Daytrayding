@@ -63,6 +63,9 @@ button:disabled{opacity:.5}
 .dl .de{font-size:14px;color:#4b5d55;margin-top:2px}
 .dl .de.cov{color:transparent;background:#e6ece8;border-radius:5px;user-select:none}
 .legend{font-size:12px;color:#4b5d55;margin:8px 0}
+.gt{border-collapse:collapse;width:100%;margin:6px 0;font-size:15px}.gt td{border-top:1px solid #eef2ef;padding:6px 4px;vertical-align:top}
+.gtip{background:#fff7d6;border:1px solid #ecd98a;border-radius:8px;padding:8px;font-size:14px}
+.gintro p{margin:6px 0;line-height:1.45}
 #lock{position:fixed;inset:0;background:#244b3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;padding:20px;text-align:center}
 #lock button{background:#fff;color:#244b3a}
 </style>
@@ -111,6 +114,7 @@ button:disabled{opacity:.5}
       <label>Neue Karten pro Runde</label>
       <input type="number" id="newCount" min="0" max="50" value="5">
       <button class="big" id="startBtn">▶ Los geht's</button>
+      <button class="sec big" id="gramBtn" style="margin-top:8px">🎓 Grammatik-Trainer: bitte/danke, du/Sie, mi/mu, -iniz …</button>
       <button class="sec big" id="talkBtn" style="margin-top:8px">💬 Gespräche und Umformen üben</button>
       <button class="sec big" id="browseBtn" style="margin-top:8px">📖 Stöbern: Karten, Eselsbrücken, Bausteine</button>
     </div>
@@ -166,6 +170,9 @@ button:disabled{opacity:.5}
     <div id="bList"></div>
   </div>
 
+  <!-- GRAMMATIK -->
+  <div id="gram" class="hidden"></div>
+
   <!-- ENDE -->
   <div id="done" class="hidden">
     <h1>Geschafft! 🎉</h1>
@@ -188,6 +195,7 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 2026-12-13: Neue Karten zu Schmerzlokalisation, Schmerzmittel, Wirkung von Medikamenten sowie Müdigkeit/Erschöpfung ergänzt. Verneinung „yorulmadım“ aufgenommen.
 2026-12-13: Neue Kategorie „Komplimente und Kolleginnen“ ergänzt; informelle Du-Form (sen) mit Beispielen und Aussprachehilfen aufgenommen.
 2026-12-14: Neue Kategorie „Zeit haben und warten“ ergänzt. Formen für Verfügbarkeit, kurze Wartebitten und die informelle Du-Frage aufgenommen. Lernmethode um konsequenten aktiven Abruf ohne vorweg sichtbare Übersetzung erweitert.
+2026-12-15: Neue Kategorie „Hilfe anbieten und um Hilfe bitten“ ergänzt. Frageform „Yardım eder misin?“, Antwort „Sana yardım ederim“, höfliche Ergänzung „lütfen“, „memnuniyetle“ und Wiederholung „Anlamıyorum“ aufgenommen.
 -->
 
 <html lang="de">
@@ -334,6 +342,16 @@ Hinweis: Die Karten unterstützen einfache Alltagskommunikation. Für Aufklärun
 <article class="card"><div class="word">Biraz bekler misin lütfen?</div><div class="sound">bi · raz · bek · ler · mi · sin · lüt · fen</div><div class="meaning">Kannst du bitte kurz warten?</div></article>
 </div></section>
 
+<section class="print-page"><h2>Hilfe anbieten und um Hilfe bitten</h2><div class="grid">
+<article class="card"><div class="word">Yardım eder misin?</div><div class="sound">jar · dım · e · der · mi · sin</div><div class="meaning">Kannst du mir helfen?</div></article>
+<article class="card"><div class="word">Yardım eder misin lütfen?</div><div class="sound">jar · dım · e · der · mi · sin · lüt · fen</div><div class="meaning">Kannst du mir bitte helfen?</div></article>
+<article class="card"><div class="word">Evet, yardım ederim.</div><div class="sound">e · vet · jar · dım · e · de · rim</div><div class="meaning">Ja, ich helfe.</div></article>
+<article class="card"><div class="word">Sana yardım ederim.</div><div class="sound">sa · na · jar · dım · e · de · rim</div><div class="meaning">Ich helfe dir.</div></article>
+<article class="card"><div class="word">Memnuniyetle.</div><div class="sound">mem · nu · ni · jet · le</div><div class="meaning">Sehr gerne! / Mit Vergnügen.</div></article>
+<article class="card"><div class="word">Sana memnuniyetle yardım ederim.</div><div class="sound">sa · na · mem · nu · ni · jet · le · jar · dım · e · de · rim</div><div class="meaning">Ich helfe dir gerne.</div></article>
+<article class="card"><div class="word">Anlamıyorum.</div><div class="sound">an · la · mı · yo · rum</div><div class="meaning">Ich verstehe nicht.</div></article>
+</div></section>
+
 </body></html>
 </script>
 <script id="snapshot2" type="text/plain"><!DOCTYPE html>
@@ -342,7 +360,7 @@ ZUSATZ zum Türkischen Sprachbegleiter – Nachschlagen und Gespräche.
 Wird von der Lern-App zusätzlich zu sprachbegleiter.html geladen, aber nicht abgefragt (nur „Stöbern“).
 Gespräche und Umform-Übungen nutzen nur Wörter aus den vorhandenen Wortkarten.
 Rollen: P = Paul (Pflege), H = Patient/in, K = Kollegin.
-Stand: 2026-12-14
+Stand: 2026-12-15
 -->
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Türkisch – Zusatz: Gespräche, Eselsbrücken, Bausteine</title>
 <style>
@@ -421,6 +439,21 @@ Stand: 2026-12-14
 <div class="line"><span class="who" title="Kollegin">K</span><span class="tr">İyiyim. Sen nasılsın?</span><span class="de">Gut. Und dir?</span></div>
 <div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">İyiyim, teşekkürler.</span><span class="de">Mir geht es gut, danke.</span></div>
 </article>
+<article class="dialog"><div class="tip-title">Kannst du mir helfen?</div><div class="dialog-note">Übt: yardım eder misin, memnuniyetle, sana</div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Biraz müsait misin?</span><span class="de">Hast du kurz Zeit?</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Evet, müsaitim.</span><span class="de">Ja, ich habe Zeit.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Yardım eder misin lütfen?</span><span class="de">Kannst du mir bitte helfen?</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Memnuniyetle. Sana yardım ederim.</span><span class="de">Sehr gern. Ich helfe dir.</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Teşekkürler! Çok naziksin.</span><span class="de">Danke! Du bist sehr nett.</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Seninle çalışmak çok güzel.</span><span class="de">Es ist sehr schön, mit dir zu arbeiten.</span></div>
+</article>
+<article class="dialog"><div class="tip-title">Hilfe – erst nicht verstanden</div><div class="dialog-note">Übt: Anlamıyorum, yavaş konuşur musun, ich-Form ederim</div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Yardım eder misin?</span><span class="de">Kannst du mir helfen?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Anlamıyorum. Yavaş konuşur musun?</span><span class="de">Ich verstehe nicht. Kannst du langsam sprechen?</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Yardım … eder … misin?</span><span class="de">Kannst … du mir … helfen?</span></div>
+<div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Evet, yardım ederim. Memnuniyetle!</span><span class="de">Ja, ich helfe. Sehr gern!</span></div>
+<div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Teşekkürler!</span><span class="de">Danke!</span></div>
+</article>
 <article class="dialog"><div class="tip-title">Im Dienst: Hast du kurz Zeit?</div><div class="dialog-note">Übt: müsait, değil, bekler misin, Komplimente</div>
 <div class="line"><span class="who" title="Paul (Pflege)">P</span><span class="tr">Biraz müsait misin?</span><span class="de">Hast du kurz Zeit?</span></div>
 <div class="line"><span class="who" title="Kollegin">K</span><span class="tr">Hayır, müsait değilim. Biraz bekler misin?</span><span class="de">Nein, ich habe keine Zeit. Kannst du kurz warten?</span></div>
@@ -449,6 +482,7 @@ Stand: 2026-12-14
 <div class="pair"><span class="q">Yavaş konuşur musun?</span><span class="a">Yavaş konuşur musunuz?</span></div>
 <div class="pair"><span class="q">Müsait misin?</span><span class="a">Müsait misiniz?</span></div>
 <div class="pair"><span class="q">Biraz bekler misin?</span><span class="a">Biraz bekler misiniz?</span></div>
+<div class="pair"><span class="q">Yardım eder misin?</span><span class="a">Yardım eder misiniz?</span></div>
 <div class="pair"><span class="q">İyi misin?</span><span class="a">İyi misiniz?</span></div>
 </article>
 <article class="drill"><div class="tip-title">Ja und Nein antworten</div><div class="dialog-note">var ↔ yok · -ıyor ↔ -mıyor · -dum ↔ -madım · müsaitim ↔ müsait değilim</div>
@@ -459,6 +493,7 @@ Stand: 2026-12-14
 <div class="pair"><span class="q">Üşüyor musunuz?</span><span class="a">Evet, üşüyorum. / Hayır, üşümüyorum.</span></div>
 <div class="pair"><span class="q">Yoruldunuz mu?</span><span class="a">Evet, yoruldum. / Hayır, yorulmadım.</span></div>
 <div class="pair"><span class="q">Müsait misin?</span><span class="a">Evet, müsaitim. / Hayır, müsait değilim.</span></div>
+<div class="pair"><span class="q">Yardım eder misin?</span><span class="a">Evet, yardım ederim. / Memnuniyetle!</span></div>
 <div class="pair"><span class="q">Su ister misiniz?</span><span class="a">Evet, lütfen. / Hayır, teşekkürler.</span></div>
 </article>
 </div></section>
@@ -481,6 +516,8 @@ Stand: 2026-12-14
 <article class="tip"><div class="tip-title">Yavaş = langsam</div><div class="tip-text">Klingt wie „ja, wasch“ – und Waschen dauert.</div></article>
 <article class="tip"><div class="tip-title">Yorulmak = müde werden</div><div class="tip-text">„Yo, ruh dich mal aus.“</div></article>
 <article class="tip"><div class="tip-title">Müsait = frei, hat Zeit</div><div class="tip-text">Klingt ein bisschen wie „Muße-Zeit“.</div></article>
+<article class="tip"><div class="tip-title">Memnuniyetle = sehr gern</div><div class="tip-text">Steckt „memnun“ drin (zufrieden, wie in „Memnun oldum“) + „-le“ = mit. Also: „mit Freude“.</div></article>
+<article class="tip"><div class="tip-title">Danke ≠ Bitte ≠ Gern</div><div class="tip-text">lütfen = bitte (wenn du um etwas bittest) · teşekkürler = danke · memnuniyetle = sehr gern (wenn dich jemand um etwas bittet). Das deutsche „Bitte!“ als Antwort auf „Danke“ ist NICHT lütfen.</div></article>
 </div></section>
 
 <section class="print-page info"><h2>Bausteine – wiederkehrende Strukturen</h2><div class="grid">
@@ -500,6 +537,8 @@ Stand: 2026-12-14
 <article class="tip"><div class="tip-title">ister misiniz? – möchten Sie?</div><div class="tip-text">Fester Baustein: Ding + ister misiniz.</div><div class="tip-ex">Su <b>ister misiniz</b>? · Çay <b>ister misiniz</b>?</div></article>
 <article class="tip"><div class="tip-title">-dan / -den – aus, von</div><div class="tip-text">Herkunft. Bei Namen mit Apostroph.</div><div class="tip-ex">Almanya<b>'dan</b>ım = ich bin aus Deutschland</div></article>
 <article class="tip"><div class="tip-title">-le / -la – mit</div><div class="tip-text">„mit“ hängt hinten dran.</div><div class="tip-ex">senin<b>le</b> = mit dir</div></article>
+<article class="tip"><div class="tip-title">sana / size – dir / Ihnen</div><div class="tip-text">Wem etwas gegeben oder geholfen wird.</div><div class="tip-ex"><b>sana</b> yardım ederim = ich helfe dir · <b>size</b> bir battaniye vereyim = ich gebe Ihnen eine Decke</div></article>
+<article class="tip"><div class="tip-title">-erim / -ırım – ich tue (das)</div><div class="tip-text">Allgemeine Form: „ich mache das / ich bin bereit dazu“. Als Frage mit mi: „würdest du …? / kannst du …?“</div><div class="tip-ex">yardım ed<b>erim</b> = ich helfe · yardım ed<b>er misin</b>? = hilfst du mir?</div></article>
 <article class="tip"><div class="tip-title">değil – nicht (bei „sein“)</div><div class="tip-text">Bei Eigenschaften und Zuständen kommt „değil“ statt -ma/-me. Die Personenendung hängt dann an değil.</div><div class="tip-ex">müsait <b>değilim</b> = ich habe keine Zeit</div></article>
 <article class="tip"><div class="tip-title">-er misin / -ır mısın – kannst du …?</div><div class="tip-text">Höfliche Bitte als Frage. Mit -siniz/-sunuz wird daraus die Sie-Form.</div><div class="tip-ex">bekl<b>er misin</b>? · konuş<b>ur musun</b>? → konuş<b>ur musunuz</b>?</div></article>
 <article class="tip"><div class="tip-title">Du oder Sie?</div><div class="tip-text">Du (sen): -sin, -sın, -sun … · Sie (siz): -siniz, -sınız, -sunuz … Kolleginnen duzen, Patientinnen und Patienten siezen.</div><div class="tip-ex">Nasıl<b>sın</b>? → Nasıl<b>sınız</b>? · Müsait mi<b>sin</b>? → Müsait mi<b>siniz</b>?</div></article>
@@ -804,6 +843,7 @@ function start(){
   show();
 }
 function goHome(){
+  $('gram').classList.add('hidden');
   $('browse').classList.add('hidden');
   $('practice').classList.add('hidden'); $('done').classList.add('hidden'); $('home').classList.remove('hidden');
   renderStats(); window.scrollTo(0,0);
@@ -870,10 +910,13 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='ArrowLeft'&&!$('rateArea').classList.contains('hidden')) rate(false);
   else if(e.key==='Enter'&&!$('nextArea').classList.contains('hidden')) show();
 });
+window.TT={speak:speakTR,home:goHome,store:store,esc:esc};
+$('gramBtn').onclick=function(){ if(window.TT.openGram) window.TT.openGram(); else alert('Grammatik-Trainer konnte nicht geladen werden.'); };
 renderLockSetup();
 if(canLock && store.get('lockId',null)){ $('lock').classList.remove('hidden'); $('unlockBtn').onclick=unlock; }
 loadAll();
 })();
 </script>
+<script src="grammatik.js"></script>
 </body>
 </html>
